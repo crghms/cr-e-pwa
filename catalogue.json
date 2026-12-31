@@ -1,0 +1,126 @@
+{
+  "format": "RICON-CATALOGUE-1",
+  "catalogue_version": "0.1",
+  "products": [
+    {
+      "product_id": "26AWA-018",
+      "product_name_en": "Canvas Backpack",
+      "product_name_zh": "帆布背包",
+      "dimensions": "420 × 300 × 120 mm",
+      "moq": 500,
+      "suggested_price": 2.35,
+      "currency": "USD",
+      "description": "Lightweight canvas backpack with front pocket.",
+      "qr_id": "RICON-384DE90502684046",
+      "qr_payload": "RICON-384DE90502684046"
+    },
+    {
+      "product_id": "26AWB-001",
+      "product_name_en": "Desk Calendar",
+      "product_name_zh": "台历",
+      "dimensions": "210 × 160 mm",
+      "moq": 1000,
+      "suggested_price": 0.68,
+      "currency": "USD",
+      "description": "Compact desktop calendar with monthly pages.",
+      "qr_id": "RICON-5E6C451686154E2E",
+      "qr_payload": "RICON-5E6C451686154E2E"
+    },
+    {
+      "product_id": "26AWB-002",
+      "product_name_en": "A5 Spiral Notebook",
+      "product_name_zh": "A5线圈本",
+      "dimensions": "210 × 148 mm",
+      "moq": 1000,
+      "suggested_price": 0.82,
+      "currency": "USD",
+      "description": "A5 notebook with hard cover and spiral binding.",
+      "qr_id": "RICON-5509333A931040CC",
+      "qr_payload": "RICON-5509333A931040CC"
+    },
+    {
+      "product_id": "26AWC-003",
+      "product_name_en": "Zipper Pencil Case",
+      "product_name_zh": "拉链笔袋",
+      "dimensions": "220 × 90 × 55 mm",
+      "moq": 1000,
+      "suggested_price": 1.15,
+      "currency": "USD",
+      "description": "Fabric pencil case with zip closure.",
+      "qr_id": "RICON-819A3B2579204605",
+      "qr_payload": "RICON-819A3B2579204605"
+    },
+    {
+      "product_id": "26AWD-004",
+      "product_name_en": "Kids Art Set",
+      "product_name_zh": "儿童美术套装",
+      "dimensions": "280 × 210 × 35 mm",
+      "moq": 500,
+      "suggested_price": 2.6,
+      "currency": "USD",
+      "description": "Assorted colouring and drawing supplies.",
+      "qr_id": "RICON-EB36591B656A462A",
+      "qr_payload": "RICON-EB36591B656A462A"
+    },
+    {
+      "product_id": "26AWE-005",
+      "product_name_en": "Sticker Activity Book",
+      "product_name_zh": "贴纸活动册",
+      "dimensions": "240 × 170 × 8 mm",
+      "moq": 1000,
+      "suggested_price": 0.74,
+      "currency": "USD",
+      "description": "Activity book with assorted reusable stickers.",
+      "qr_id": "RICON-0CD7500E2A6B428E",
+      "qr_payload": "RICON-0CD7500E2A6B428E"
+    },
+    {
+      "product_id": "26AWF-006",
+      "product_name_en": "Reusable Water Bottle",
+      "product_name_zh": "可重复使用水瓶",
+      "dimensions": "H 210 mm / 500 ml",
+      "moq": 1000,
+      "suggested_price": 1.95,
+      "currency": "USD",
+      "description": "Reusable bottle for everyday use.",
+      "qr_id": "RICON-D931865CEEAB41A7",
+      "qr_payload": "RICON-D931865CEEAB41A7"
+    },
+    {
+      "product_id": "26AWG-007",
+      "product_name_en": "Insulated Lunch Bag",
+      "product_name_zh": "保温午餐袋",
+      "dimensions": "250 × 200 × 100 mm",
+      "moq": 500,
+      "suggested_price": 1.85,
+      "currency": "USD",
+      "description": "Insulated lunch bag with carry handle.",
+      "qr_id": "RICON-B72E3613CC934286",
+      "qr_payload": "RICON-B72E3613CC934286"
+    },
+    {
+      "product_id": "26AWH-008",
+      "product_name_en": "Desktop Organizer",
+      "product_name_zh": "桌面收纳盒",
+      "dimensions": "180 × 120 × 95 mm",
+      "moq": 500,
+      "suggested_price": 2.25,
+      "currency": "USD",
+      "description": "Multi-compartment desktop stationery organizer.",
+      "qr_id": "RICON-7B333BDD8F934377",
+      "qr_payload": "RICON-7B333BDD8F934377"
+    },
+    {
+      "product_id": "26AWI-009",
+      "product_name_en": "Gift Bag Set",
+      "product_name_zh": "礼品袋套装",
+      "dimensions": "250 × 200 × 100 mm",
+      "moq": 1000,
+      "suggested_price": 0.58,
+      "currency": "USD",
+      "description": "Assorted paper gift bags in a coordinated set.",
+      "qr_id": "RICON-3F1665DCEC214437",
+      "qr_payload": "RICON-3F1665DCEC214437"
+    }
+  ]
+}
