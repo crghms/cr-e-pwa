@@ -17,3 +17,9 @@ This prototype bundles the following third-party libraries locally so scanning a
 The full license text is available at https://www.apache.org/licenses/LICENSE-2.0
 
 The libraries are distributed under their respective upstream licenses. No endorsement by the upstream projects is implied.
+
+
+## QRCode.js
+- Project: https://github.com/davidshimjs/qrcodejs
+- License: MIT
+- Copyright: 2012 davidshimjs
