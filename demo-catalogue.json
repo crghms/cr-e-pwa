@@ -1,0 +1,26 @@
+[
+  {
+    "id": "X8K29F7M",
+    "itemNo": "DEMO-001",
+    "name": "Demo Notebook",
+    "description": "A5 notebook · 80 sheets",
+    "moq": 100,
+    "suggestedPrice": "USD 0.85"
+  },
+  {
+    "id": "P4N7W2Q9",
+    "itemNo": "DEMO-002",
+    "name": "Demo Gift Bag",
+    "description": "Paper gift bag · medium",
+    "moq": 500,
+    "suggestedPrice": "USD 0.32"
+  },
+  {
+    "id": "B6T3Y8K2",
+    "itemNo": "DEMO-003",
+    "name": "Demo Pencil Case",
+    "description": "Zipper pencil case · polyester",
+    "moq": 300,
+    "suggestedPrice": "USD 0.68"
+  }
+]
