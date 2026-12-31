@@ -44,7 +44,40 @@ function loop(){if(!stream)return;let v=$("video"),c=$("canvas"),ctx=c.getContex
 function stop(){if(raf)cancelAnimationFrame(raf);raf=null;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$("video").srcObject=null;$("video").hidden=true;$("placeholder").hidden=false;$("cameraStatus").textContent="未启动";$("start").disabled=false;$("stop").disabled=true}
 async function saveSelection(){if(!current)return;let employee=$("employee").value.trim(),customerId=$("customerSelect").value,c=customers.find(x=>x.customerId===customerId),quantity=Number($("qty").value);if(!employee)return alert("请填写员工姓名");if(!c)return alert("请先建立并选择客户");if(!Number.isInteger(quantity)||quantity<1)return alert("数量必须为正整数");let r={recordId:rid(),employee,customerId:c.customerId,customerName:c.company,contact:c.contact,phone:c.phone,productUid:current.uid,qrId:current.qrId,itemNo:current.itemNo,productName:current.name,series:current.series,price:current.price,currency:current.currency,quantity,remark:$("remark").value.trim(),timestamp:new Date().toISOString()};await put("records",r);records=await all("records");renderRecords();say("已加入 "+c.company+" 的选品清单。")}
 async function exportCatalogue(){if(!products.length)return alert("请先载入产品目录");download(JSON.stringify({format:"RICON-CATALOGUE-1",exportedAt:new Date().toISOString(),products},null,2),"RICON_Test_Catalogue.json","application/json")}
-function printQr(){if(!products.length)return alert("请先导入产品目录");$("qrPrint").innerHTML="";for(let p of products){let card=document.createElement("div");card.className="qr-card";let qr=document.createElement("div");qr.className="qr";card.append(qr);new QRCode(qr,{text:p.qrId,width:150,height:150,correctLevel:QRCode.CorrectLevel.M});let name=document.createElement("b");name.textContent=p.itemNo+" · "+p.name;let code=document.createElement("small");code.textContent=p.qrId;card.append(name,code);$("qrPrint").append(card)}$("qrPrint").hidden=false;window.print();$("qrPrint").hidden=true}
+async function printQr(){
+ if(!products.length)return alert("请先导入产品目录");
+ if(!window.QRCode)return alert("QR 生成组件未加载，请刷新应用后重试。");
+ const root=$("qrPrint");root.innerHTML="";root.hidden=false;root.className="qr-sheet";
+ const heading=document.createElement("h2");heading.textContent="RICON 产品 QR 标签";root.append(heading);
+ const hint=document.createElement("p");hint.textContent="二维码仅包含随机编号。保存图片后可通过 iPhone 系统分享或打印。";root.append(hint);
+ const canvas=document.createElement("canvas"),cols=2,cellW=420,cellH=390,pad=40,rows=Math.ceil(products.length/cols);
+ canvas.width=cols*cellW+pad*2;canvas.height=rows*cellH+pad*2;
+ const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
+ for(let i=0;i<products.length;i++){
+  const p=products[i],tmp=document.createElement("div");tmp.style.position="fixed";tmp.style.left="-10000px";document.body.append(tmp);
+  new QRCode(tmp,{text:p.qrId,width:220,height:220,correctLevel:QRCode.CorrectLevel.M});
+  await new Promise(resolve=>setTimeout(resolve,40));
+  const source=tmp.querySelector("canvas")||tmp.querySelector("img");
+  if(source){if(source.tagName==="IMG"&&!source.complete)await new Promise(resolve=>{source.onload=resolve;source.onerror=resolve});
+   const x=pad+(i%cols)*cellW,y=pad+Math.floor(i/cols)*cellH;
+   ctx.strokeStyle="#d7dee8";ctx.strokeRect(x,y,cellW-18,cellH-18);ctx.drawImage(source,x+(cellW-220)/2,y+20,220,220);
+   ctx.fillStyle="#132238";ctx.textAlign="center";ctx.font="bold 22px sans-serif";ctx.fillText(p.itemNo+" · "+p.name,x+(cellW-18)/2,y+275,cellW-40);
+   ctx.font="16px monospace";ctx.fillText(p.qrId,x+(cellW-18)/2,y+310,cellW-40);
+  }
+  tmp.remove();
+ }
+ canvas.className="qr-preview";root.append(canvas);
+ const actions=document.createElement("div");actions.className="qr-actions";
+ const save=document.createElement("button");save.className="btn primary";save.textContent="保存 QR 标签图片";
+ save.onclick=()=>{const link=document.createElement("a");link.href=canvas.toDataURL("image/png");link.download="RICON_QR_Labels.png";link.click()};
+ const share=document.createElement("button");share.className="btn soft";share.textContent="分享 / 打印";
+ share.onclick=async()=>{try{const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));const file=new File([blob],"RICON_QR_Labels.png",{type:"image/png"});
+  if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file],title:"RICON QR Labels"});
+  else{const link=document.createElement("a");link.href=URL.createObjectURL(blob);link.download=file.name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1500)}
+ }catch(e){if(e.name!=="AbortError")alert("分享失败："+e.message)}};
+ const close=document.createElement("button");close.className="btn line";close.textContent="关闭预览";close.onclick=()=>{root.hidden=true;root.innerHTML=""};
+ actions.append(save,share,close);root.append(actions);root.scrollIntoView({behavior:"smooth",block:"start"});
+}
 async function exportEmployeeJson(){let emp=$("employee").value.trim();if(!emp)return alert("请填写员工姓名");let ids=new Set(records.map(r=>r.customerId)),cs=customers.filter(c=>ids.has(c.customerId));download(JSON.stringify({format:"RICON-EMPLOYEE-1",exportedAt:new Date().toISOString(),employee:emp,customers:cs,records},null,2),"RICON_"+emp+"_Exhibition_Data.json","application/json")}
 function download(text,name,type){let u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)}
 async function mergeFiles(e){let files=Array.from(e.target.files||[]);let addC=0,addR=0,skip=0;for(let f of files){try{let o=JSON.parse(await f.text());if(o.format!=="RICON-EMPLOYEE-1")throw Error("不是员工导出文件");for(let c of o.customers||[]){if(!customers.some(x=>x.customerId===c.customerId)){await put("customers",c);customers.push(c);addC++}}for(let r of o.records||[]){if(!records.some(x=>x.recordId===r.recordId)){await put("records",r);records.push(r);addR++}else skip++}}catch(err){alert(f.name+"：导入失败，"+err.message)}}renderAll();$("mergeStatus").textContent="新增客户 "+addC+" 位；新增选品 "+addR+" 条；重复跳过 "+skip+" 条。";e.target.value=""}
