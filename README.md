@@ -1,1 +1,1 @@
-# ricon-exhibition-pwa
+# cr-e-pwa
