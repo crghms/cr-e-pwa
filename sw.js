@@ -1,4 +1,4 @@
-const CACHE="cr-e-pwa-v06";
+const CACHE="cr-e-pwa-v07";
 const ASSETS=["./","./index.html","./manifest.json","./icon.svg","./app.css","./app.js","./lib/jsQR.js","./catalogue.json"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS.map(path=>new Request(path,{cache:"reload"})))).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
