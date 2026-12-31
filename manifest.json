@@ -1,7 +1,7 @@
 {
   "name": "RICON Exhibition Scanner",
   "short_name": "RICON Scanner",
-  "lang": "en",
+  "lang": "zh-CN",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
