@@ -21,7 +21,7 @@ $("saveCustomer").onclick=saveCustomer;$("customerPhoto").onchange=()=>{$("photo
 $("customerSelect").onchange=()=>{};
 $("exportCatalogue").onclick=exportCatalogue;$("printQr").onclick=printQr;$("start").onclick=start;$("stop").onclick=stop;$("lookup").onclick=()=>lookup($("manual").value);$("manual").onkeydown=e=>{if(e.key==="Enter")lookup(e.target.value)};
 $("saveSelection").onclick=addProductToVisit; $("startVisit").onclick=startVisit; $("finishVisit").onclick=finishVisit; $("cardPhoto").onchange=attachVisitPhoto; $("visitCompany").onchange=saveVisitHeader; $("visitContact").onchange=saveVisitHeader; $("visitNotes").onchange=saveVisitHeader;$("exportExcel").onclick=exportExcel;$("exportJson").onclick=exportEmployeeJson;$("mergeFiles").onchange=mergeFiles;
-$("clearLocal").onclick=async()=>{if(confirm("清除本机所有测试目录、客户和选品记录？此操作不可撤销。")){for(const n of ["catalogue","customers","records"])await clear(n);products=[];customers=[];records=[];renderAll();$("product").hidden=true;say("本机测试数据已清除")}};
+$("clearLocal").onclick=async()=>{if(confirm("清除本机所有测试目录、客户和选品记录？此操作不可撤销。")){for(const n of ["catalogue","customers","records","visits"])await clear(n);products=[];customers=[];records=[];visits=[];activeVisit=null;renderAll();renderVisits();$("product").hidden=true;say("本机测试数据已清除")}};
 addEventListener("online",net);addEventListener("offline",net);document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
 }
 async function importDemo(){const a=await fetch("./demo-catalogue.json").then(r=>r.json());await replaceCatalogue(a.map(p=>normalize(p,false)));say("已载入 10 款模拟产品，并为本次共享目录生成随机 QR 编号。")}
