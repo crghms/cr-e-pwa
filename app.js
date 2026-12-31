@@ -24,7 +24,7 @@ $("saveSelection").onclick=saveSelection;$("exportExcel").onclick=exportExcel;$(
 $("clearLocal").onclick=async()=>{if(confirm("清除本机所有测试目录、客户和选品记录？此操作不可撤销。")){for(const n of ["catalogue","customers","records"])await clear(n);products=[];customers=[];records=[];renderAll();$("product").hidden=true;say("本机测试数据已清除")}};
 addEventListener("online",net);addEventListener("offline",net);document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
 }
-async function importDemo(){const a=await fetch("./demo-catalogue.json").then(r=>r.json());await replaceCatalogue(a);say("已载入 10 款模拟产品。")}
+async function importDemo(){const a=await fetch("./demo-catalogue.json").then(r=>r.json());await replaceCatalogue(a.map(p=>normalize(p,false)));say("已载入 10 款模拟产品，并为本次共享目录生成随机 QR 编号。")}
 async function importCatalogueFile(f){let data;if(/\.json$/i.test(f.name)){data=JSON.parse(await f.text())}else if(/\.csv$/i.test(f.name)){data=XLSX.utils.sheet_to_json(XLSX.read(await f.arrayBuffer(),{type:"array"}).Sheets[XLSX.read(await f.arrayBuffer(),{type:"array"}).SheetNames[0]],{defval:""})}else{let w=XLSX.read(await f.arrayBuffer(),{type:"array"});data=XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames[0]],{defval:""})}let a=Array.isArray(data)?data:(data.products||[]);if(!a.length)throw Error("未找到产品数据");let normalized=a.map(p=>normalize(p,false));await attachImages(normalized);await replaceCatalogue(normalized)}
 async function attachImages(a){for(const f of images){let base=f.name.replace(/\.[^.]+$/,"").toUpperCase(),p=a.find(x=>x.imageName.toUpperCase()===base||x.itemNo.toUpperCase()===base);if(p)p.image=await dataUrl(f)}}
 function dataUrl(f){return new Promise((ok,no)=>{let r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)})}
