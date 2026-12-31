@@ -1,1 +1,37 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#132238"><link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./app.css"><title>RICON Exhibition Scanner</title></head><body><header><b>RICON</b><span>EXHIBITION SCANNER</span><i id="net">检查中</i></header><main><section class="intro"><h1>展会客户记录</h1><p>只做三件事：拍名片、扫产品、记客户报价。资料仅保存在本机。</p></section><section class="panel"><label>员工姓名<input id="employee" placeholder="首次使用时输入员工姓名"></label><div class="row"><button id="startVisit" class="primary">开始接待</button><button id="nextVisit" class="secondary" disabled>下一位客户</button></div><h2 id="activeLabel">尚未开始客户接待</h2><label class="photo">📷 拍摄 / 添加客户名片<input id="cardPhoto" type="file" accept="image/*" capture="environment"></label><small id="cardStatus">名片尚未拍摄</small></section><section class="panel scanner"><div class="scanner-title"><h2>扫描产品 QR</h2><small id="productCount">0 款产品</small></div><div class="camera"><video id="video" playsinline muted hidden></video><div id="cameraPlaceholder">对准产品标签上的 QR code</div></div><div class="row"><button id="startCamera" class="primary">开启扫描</button><button id="stopCamera" class="secondary" disabled>停止</button></div><div class="manual"><input id="manualCode" placeholder="也可输入产品编号 / QR 编号"><button id="manualLookup">查询</button></div></section><section id="productPanel" class="panel product" hidden><small id="pCode"></small><h2 id="pName"></h2><p id="pInfo"></p><b id="pSuggested"></b><div class="offer-row"><input id="offer" type="number" inputmode="decimal" step="0.01" placeholder="客户最终报价"><input id="offerCurrency" value="USD" aria-label="币种"></div><button id="saveOffer" class="primary full">保存客户报价</button></section><section class="panel"><div class="scanner-title"><h2>本次客户已询价产品</h2><small>自动保存</small></div><div id="customerProducts"><p class="muted">开始接待后，扫描的产品会显示在这里。</p></div></section><section class="panel"><h2>展会结束 / 数据导出</h2><button id="exportData" class="primary full">导出我的记录 JSON</button><label class="photo">导入其他员工记录<input id="importData" type="file" accept=".json,application/json" multiple></label><p class="muted">汇总电脑导入所有员工 JSON 后，后续生成总表。</p></section><p id="message" role="status"></p><canvas id="canvas" hidden></canvas></main><script src="./lib/jsQR.js"></script><script src="./app.js"></script><script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.error));</script></body></html>
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3f6fa"><link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon.svg">
+<link rel="stylesheet" href="./app.css"><title>RICON · 展会接待</title></head>
+<body><main>
+<header><strong>RICON <small> /  展会接待  0.8</small></strong><button id="menu">设置与导出</button></header>
+<div id="deck" hidden>
+<section id="client">
+<div class="row"><button id="prev" aria-label="上一位客户">‹</button>
+<button id="pick"><strong id="activeLabel"></strong><small id="stamp"></small></button>
+<button id="next" aria-label="后一位客户">›</button><button id="add">＋ 新客户</button></div>
+<div class="row"><button id="photo">拍名片</button><button id="note">＋ 速记</button></div>
+</section>
+<section id="idle"><button class="primary" id="startCamera"><svg width="29" height="24" viewBox="0 0 29 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 7V1H7M22 1H28V7M1 17V23H7M22 23H28V17M6 6V18M10 6V18M15 6V18M18 6V18M23 6V18"/></svg> 扫条码</button><button id="manual">输编号</button></section>
+<section class="scanner" hidden><div class="camera"><video id="video" playsinline muted hidden></video><div id="cameraPlaceholder">正在启动…</div></div><button id="stopCamera">取消扫描</button></section>
+<section id="productPanel" hidden>
+<div class="row"><small id="pCode"></small><b id="pSuggested"></b></div>
+<h2 id="pName"></h2><small id="pInfo"></small>
+<div class="row"><input id="offer" inputmode="decimal" placeholder="客户报价（可留空）"><input id="offerCurrency" value="USD" aria-label="币种" maxlength="5"></div>
+<div class="row"><button id="again">跳过</button><button id="saveOffer" class="primary">保存报价</button></div>
+</section>
+<div class="row" id="summary"><b id="count"></b><small id="message" role="status"></small></div>
+<div id="customerProducts"></div>
+</div>
+<canvas id="canvas" hidden></canvas>
+<input id="cardPhoto" type="file" accept="image/*" capture="environment" hidden>
+<dialog id="sheet"><div class="row"><h2 id="title"></h2><button id="close">关闭</button></div>
+<div id="options" hidden><input id="employee" placeholder="员工姓名（首次填写）"><button class="primary" id="startVisit">进入接待</button>
+<div id="tools"><button id="exportData">导出记录 JSON</button><label>导入员工记录<input id="importData" type="file" accept=".json,application/json" multiple hidden></label>
+<small>数据保存在本机。仅已保存的报价会导出。</small></div></div>
+<div id="clients" hidden></div>
+<div id="memo" hidden><input id="nickname" maxlength="48" placeholder="如：蓝衣 / 法国 / 采购"><button id="saveNote" class="primary">保存速记</button></div>
+<div id="codes" hidden><input id="manualCode" placeholder="条码或产品编号"><button id="manualLookup" class="primary">查询</button></div>
+<div id="picture" hidden><img id="card" alt="客户名片"><button id="retake">重拍名片</button></div>
+</dialog></main>
+<script src="./lib/jsQR.js"></script><script src="./app.js"></script>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.error));</script></body></html>
