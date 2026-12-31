@@ -1,39 +1,23 @@
-# RICON Exhibition PWA — End-to-End Rehearsal v0.2
+# RICON Exhibition PWA — v0.4 Customer Visit Workflow
 
-## Purpose
-A full workflow rehearsal using fictional products and customers. All catalogue, customer and selection data stays in each device's IndexedDB unless an employee explicitly exports a file.
-
-## v0.2 workflow
+## New visit-first process
 1. Enter employee name.
-2. Load the 10-item demo catalogue or import XLSX/CSV/JSON.
-3. Optionally select product photos; image filenames should match the product item number.
-4. Export the shared catalogue JSON and import that same file on every employee phone.
-5. Generate/print QR labels. The QR value is the catalogue QR ID, not the product details.
-6. Create customer records including company, contact, phone, email, offer, notes and optional business-card photo.
-7. Scan a QR or manually enter its ID, select a customer, enter quantity/remark and save.
-8. Each employee exports their employee JSON file.
-9. On one consolidation device, import all employee JSON files. Records are merged by unique record ID.
-10. Export the master Excel workbook (customer, selection, follow-up and employee summary sheets).
+2. Tap 开始新客户接待. A visit can begin without a customer name.
+3. Photograph the business card at any point during the visit, including after scanning products.
+4. Scan a product QR code. On the product detail panel, tap 加入本次客户接待.
+5. For each product independently, set status (待确认 / 有意向 / 已报价 / 已放弃 / 待跟进), quantity, final customer offer, currency and remarks.
+6. Add overall visit notes or optionally fill company/contact details later.
+7. Tap 完成本次接待. Incomplete visits remain resumable.
+8. Export employee JSON. It includes visit records and business-card photos.
+9. Import employee JSON files on the consolidation device and export the master Excel.
 
-## Test checklist
-- Load all 10 demo products.
-- Export shared catalogue JSON and import it into a second device/browser profile.
-- Generate labels and verify at least 3 QR IDs match the imported catalogue.
-- Create at least 2 fictional customers, one with a business-card image.
-- Save at least 3 product selections across the two customers.
-- Export employee JSON from two separate devices (or separate browser profiles).
-- Import both JSON files into the consolidation device; repeat one import to confirm duplicates are skipped.
-- Export and inspect the master XLSX.
-- Repeat core workflow in airplane mode after installation and data preparation.
+## Master workbook
+- 客户接待总表: one row per visit
+- 接待产品明细: one row per product per visit, with status, quantity and final offer
+- Legacy sheets remain for backward compatibility.
 
-## Catalogue fields
-Recognized English/Chinese headers include itemNo/sku/图片名称, series/系列, name/描述, description/描述, packaging/包装, price/价格, currency/币种, moq/MOQ, remark/备注, factory/工厂, dimensions/尺寸, imageName/图片名称, QR_UID/qrId.
-For images, use filenames matching item number, e.g. 26AWA-018.jpg.
-
-## Important limitations
-- This is a prototype, not a production release. The import supports the first worksheet of XLSX/CSV and JSON; complex Excel layouts, embedded Excel pictures, formulas and merged-cell templates are not guaranteed.
-- Photos can be attached as separate image files by matching filenames. The customer business-card photo is stored in employee export JSON; it is not embedded into XLSX.
-- The shared catalogue JSON contains product photos as data URLs if attached; keep test data small. A large 8,000-SKU catalogue needs image resizing, chunked import and performance testing before use.
-- Employee JSON files include customer and selection records from that device. Handle as confidential and transfer securely. Nothing is automatically uploaded.
-- Browser local storage may be cleared by the operating system. Export employee data regularly.
-- GitHub repository is public: never commit real catalogue data, prices, photos, customer or employee data.
+## Privacy and limitations
+- Visits and card photos are stored locally in IndexedDB. No automatic upload or OCR.
+- Exported JSON contains contact details and card photos; transfer and store securely.
+- Never commit real catalogue/customer data to this public repository.
+- Test offline after the PWA assets and catalogue are cached.
