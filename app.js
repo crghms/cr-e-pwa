@@ -1,9 +1,9 @@
 (()=>{"use strict";const $=id=>document.getElementById(id),DB="cr-e-pwa-local";let db,products=[],visits=[],active=null,current=null,stream=null,raf=null,employee="";
 const uid=()=>crypto.randomUUID?crypto.randomUUID():"V"+Date.now()+Math.random().toString(36).slice(2),req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}),store=(n,m="readonly")=>db.transaction(n,m).objectStore(n),all=n=>req(store(n).getAll()),put=(n,v)=>req(store(n,"readwrite").put(v)),get=(n,k)=>req(store(n).get(k));
 function msg(t,b=false){$("message").textContent=t;$("message").classList.toggle("bad",b)}
-function shape(p){return{qrId:String(p.qr_id||p.qrId||"").toUpperCase(),itemNo:String(p.product_id||p.itemNo||""),name:String(p.product_name_en||p.name||""),nameZh:String(p.product_name_zh||""),dimensions:p.dimensions||"",moq:p.moq??"",price:p.suggested_price??"",currency:p.currency||"USD",description:p.description||"",image:p.image||""}}
+function shape(p){const {image, ...details}=p;return{details,qrId:String(p.qr_id||p.qrId||"").toUpperCase(),itemNo:String(p.product_id||p.itemNo||""),name:String(p.product_name_en||p.name||""),nameZh:String(p.product_name_zh||""),dimensions:p.dimensions||"",moq:p.moq??"",price:p.suggested_price??"",currency:p.currency||"USD",description:p.description||"",image:p.image||""}}
 async function init(){db=await new Promise((ok,no)=>{let r=indexedDB.open(DB,4);r.onupgradeneeded=()=>{let d=r.result,defs={catalogue:"qrId",visits:"visitId",settings:"key",customers:"customerId",records:"recordId"};for(let [n,k] of Object.entries(defs))if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:k})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-let cv=await get("settings","catalogueVersion");if(!cv||cv.value!=="mock-v01"){let c=await fetch("./catalogue.json").then(r=>r.json());await new Promise((ok,no)=>{let t=db.transaction("catalogue","readwrite");t.objectStore("catalogue").clear();t.oncomplete=ok;t.onerror=()=>no(t.error)});products=c.products.map(shape);for(let p of products)await put("catalogue",p);await put("settings",{key:"catalogueVersion",value:"mock-v01"})}else products=await all("catalogue");
+let cv=await get("settings","catalogueVersion");if(!cv||cv.value!=="mock-v01-details"){let c=await fetch("./catalogue.json").then(r=>r.json());await new Promise((ok,no)=>{let t=db.transaction("catalogue","readwrite");t.objectStore("catalogue").clear();t.oncomplete=ok;t.onerror=()=>no(t.error)});products=c.products.map(shape);for(let p of products)await put("catalogue",p);await put("settings",{key:"catalogueVersion",value:"mock-v01-details"})}else products=await all("catalogue");
 buildLabels();
 visits=await all("visits");
 employee=(await get("settings","employee"))?.value||"";
@@ -167,7 +167,7 @@ async function saveOffer(){
  const offer=$("offer").value.trim().replace(",",".");
  if(offer&&!/^\d*\.?\d+$/.test(offer))return alert("请输入有效价格");
  const p=current,items=active.items.slice(),index=items.findIndex(i=>i.qrId===p.qrId);
- const item={...(items[index]||{lineId:uid(),qrId:p.qrId,itemNo:p.itemNo,name:p.name,nameZh:p.nameZh,suggestedPrice:p.price,scannedAt:new Date().toISOString()}),offer,currency:$("offerCurrency").value.trim()||p.currency,updatedAt:new Date().toISOString()};
+ const item={...(items[index]||{lineId:uid(),qrId:p.qrId,itemNo:p.itemNo,name:p.name,nameZh:p.nameZh,suggestedPrice:p.price,productSnapshot:structuredClone(p.details),scannedAt:new Date().toISOString()}),offer,currency:$("offerCurrency").value.trim()||p.currency,updatedAt:new Date().toISOString()};
  if(index<0)items.push(item);else items[index]=item;
  $("offer").disabled=$("offerCurrency").disabled=true;
  if(await update({items})){forget();release();render();msg("已保存 · "+p.itemNo)}
@@ -305,6 +305,6 @@ function stopCamera(){
  $("video").srcObject=null;$("video").hidden=$("aim").hidden=$("hint").hidden=true;
  $("cameraPlaceholder").hidden=false;$("startCamera").disabled=false;$("stopCamera").disabled=true;
 }
-function exportData(){let o={format:"RICON-EXHIBITION-1",employee,exportedAt:new Date().toISOString(),visits};let a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:"application/json"}));a.href=u;a.download="RICON_"+(employee||"Employee")+"_Exhibition.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)}
+function exportData(){let o={format:"RICON-EXHIBITION-1",schemaVersion:2,employee,exportedAt:new Date().toISOString(),visits};let a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:"application/json"}));a.href=u;a.download="RICON_"+(employee||"Employee")+"_Exhibition_"+Date.now()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)}
 async function importData(e){if(busy)return;busy=true;try{let merged=visits,n=0;for(let f of e.target.files||[]){try{let o=JSON.parse(await f.text());if(o.format!=="RICON-EXHIBITION-1")throw Error("文件格式不符");for(let v of o.visits||[])if(!merged.some(x=>x.visitId===v.visitId)){if(!Array.isArray(v.items)||!v.visitId||!v.startedAt||!v.employee)throw Error("记录不完整");v.number=1+merged.reduce((n,x)=>x.employee===v.employee?Math.max(n,x.number||0):n,0);await put("visits",v);merged.push(v);n++}}catch(x){alert(f.name+"："+x.message)}}sheet.close();render();msg("已合并 "+n+" 次接待记录");e.target.value=""}finally{busy=false}}
 document.addEventListener("DOMContentLoaded",()=>init().catch(e=>alert("初始化失败："+e.message)))})();
